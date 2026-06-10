@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WeatherPulse // Cinematic Weather Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="weather-sunny">
+    <div id="weather-fx" class="weather-fx"></div>
+
+    <div class="dashboard-container">
+        <header class="main-header">
+            <div class="logo">
+                <i class="fa-solid fa-bolt-lightning pulse-icon"></i>
+                <h1>Weather<span>Pulse</span></h1>
+            </div>
+            <form id="search-form" class="search-bar">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="search-input" placeholder="Search global cities (e.g., Tokyo, London, Cairo)..." autocomplete="off">
+                <button type="submit">Search</button>
+            </form>
+        </header>
+
+        <main class="dashboard-grid">
+            
+            <section class="glass-card hero-weather">
+                <div class="hero-main">
+                    <div class="hero-meta">
+                        <h2 id="location-name">San Francisco</h2>
+                        <p id="current-date">Thursday, June 10</p>
+                    </div>
+                    <div class="hero-condition">
+                        <i id="main-condition-icon" class="fa-solid fa-sun weather-icon-dynamic"></i>
+                        <span id="condition-text">Sunny</span>
+                    </div>
+                </div>
+                <div class="hero-temp-container">
+                    <span id="current-temp" class="temp-display">24</span><span class="temp-unit">°C</span>
+                </div>
+            </section>
+
+            <section class="metrics-grid">
+                <div class="glass-card metric-card">
+                    <h3><i class="fa-solid fa-wind"></i> Wind Conditions</h3>
+                    <div class="compass-container">
+                        <div class="compass">
+                            <div class="compass-direction north">N</div>
+                            <div class="compass-direction east">E</div>
+                            <div class="compass-direction south">S</div>
+                            <div class="compass-direction west">W</div>
+                            <div id="compass-arrow" class="compass-arrow"></div>
+                        </div>
+                        <div class="compass-meta">
+                            <p id="wind-speed" class="metric-value">12 km/h</p>
+                            <p id="wind-dir-text" class="metric-sub">North-East</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card metric-card">
+                    <h3><i class="fa-solid fa-sun"></i> UV Index</h3>
+                    <div class="uv-container">
+                        <div class="uv-gauge">
+                            <svg viewBox="0 0 100 50">
+                                <path class="bg" d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke="#2a2a3a" stroke-width="8" stroke-linecap="round"/>
+                                <path id="uv-gauge-fill" class="fill" d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke="url(#uv-gradient)" stroke-width="8" stroke-linecap="round" stroke-dasharray="126" stroke-dashoffset="126"/>
+                                <defs>
+                                    <linearGradient id="uv-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#4facfe" />
+                                        <stop offset="60%" stop-color="#ffb300" />
+                                        <stop offset="100%" stop-color="#ff3366" />
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                            <div id="uv-value" class="uv-value">0</div>
+                        </div>
+                        <p id="uv-level" class="metric-sub">Low Risk</p>
+                    </div>
+                </div>
+
+                <div class="glass-card metric-card humidity-card">
+                    <h3><i class="fa-solid fa-droplet"></i> Atmosphere</h3>
+                    <div class="humidity-display">
+                        <div class="progress-bar-container">
+                            <div class="progress-label">
+                                <span>Humidity</span>
+                                <span id="humidity-value">64%</span>
+                            </div>
+                            <div class="progress-track">
+                                <div id="humidity-bar" class="progress-fill" style="width: 64%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="glass-card forecast-section">
+                <h3>3-Day Future Pulse Forecast</h3>
+                <div id="forecast-grid" class="forecast-grid">
+                    </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
