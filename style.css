@@ -1,0 +1,499 @@
+/* ==========================================================================
+   SYSTEM DESIGN VARIABLES & RESET
+   ========================================================================== */
+:root {
+    --font-primary: 'Plus Jakarta Sans', sans-serif;
+    
+    /* Cinematic Background States */
+    --bg-sunny: linear-gradient(135deg, #1e1203 0%, #110d1a 100%);
+    --bg-rainy: linear-gradient(135deg, #0b111e 0%, #05070c 100%);
+    --bg-snowy: linear-gradient(135deg, #0f1c24 0%, #080d12 100%);
+    --bg-cloudy: linear-gradient(135deg, #141923 0%, #090b10 100%);
+
+    /* Premium Glassmorphism UI */
+    --glass-bg: rgba(255, 255, 255, 0.03);
+    --glass-border: rgba(255, 255, 255, 0.05);
+    --glass-glow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    --blur-strength: blur(16px);
+    
+    /* Accents */
+    --accent-gold: #ffb300;
+    --accent-blue: #00d2ff;
+    --text-main: #f3f4f6;
+    --text-muted: #9ca3af;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-primary);
+    background: var(--bg-sunny);
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background 1s ease-in-out;
+    position: relative;
+}
+
+/* ==========================================================================
+   CINEMATIC BACKGROUND ATMOSPHERICS (PURE CSS)
+   ========================================================================== */
+.weather-fx {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+/* Sunny Glare Effect */
+.weather-sunny { background: var(--bg-sunny); }
+.weather-sunny::after {
+    content: '';
+    position: fixed;
+    top: -10%;
+    right: -10%;
+    width: 60vw;
+    height: 60vw;
+    background: radial-gradient(circle, rgba(255,179,0,0.08) 0%, rgba(0,0,0,0) 70%);
+    z-index: 1;
+    animation: sunPulse 8s infinite alternate ease-in-out;
+}
+
+@keyframes sunPulse {
+    0% { transform: scale(1) translate(0, 0); opacity: 0.7; }
+    100% { transform: scale(1.1) translate(-5%, 5%); opacity: 1; }
+}
+
+/* Rainy CSS FX Overlay */
+.weather-rainy { background: var(--bg-rainy); }
+.rain-drop {
+    position: absolute;
+    background: linear-gradient(transparent, rgba(255, 255, 255, 0.4));
+    width: 1px;
+    height: 60px;
+    opacity: 0.7;
+    animation: fall linear infinite;
+}
+@keyframes fall {
+    0% { transform: translateY(-100px); }
+    100% { transform: translateY(105vh); }
+}
+
+/* Snowy CSS FX Overlay */
+.weather-snowy { background: var(--bg-snowy); }
+.snowflake {
+    position: absolute;
+    background: #ffffff;
+    border-radius: 50%;
+    opacity: 0.8;
+    animation: drift linear infinite;
+}
+@keyframes drift {
+    0% { transform: translateY(-20px) translateX(0) rotate(0deg); }
+    100% { transform: translateY(105vh) translateX(100px) rotate(360deg); }
+}
+
+/* Cloudy Overlay */
+.weather-cloudy { background: var(--bg-cloudy); }
+.weather-cloudy::before {
+    content: '';
+    position: fixed;
+    width: 200%;
+    height: 100%;
+    background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.02) 0%, transparent 40%);
+    animation: cloudRoll 60s linear infinite;
+    z-index: 1;
+}
+@keyframes cloudRoll {
+    0% { transform: translateX(-50%); }
+    100% { transform: translateX(0%); }
+}
+
+/* ==========================================================================
+   LAYOUT & CONTAINER ARCHITECTURE
+   ========================================================================== */
+.dashboard-container {
+    position: relative;
+    z-index: 10;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+    min-height: 100vh;
+}
+
+/* Modern Dashboard Header */
+.main-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.logo i {
+    font-size: 1.8rem;
+    color: var(--accent-gold);
+}
+
+.logo h1 {
+    font-weight: 800;
+    font-size: 1.6rem;
+    letter-spacing: -0.5px;
+}
+
+.logo h1 span {
+    color: var(--accent-blue);
+    font-weight: 300;
+}
+
+/* Search Engine Styling */
+.search-bar {
+    display: flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--glass-border);
+    border-radius: 100px;
+    padding: 0.5rem 0.75rem 0.5rem 1.5rem;
+    width: 450px;
+    backdrop-filter: var(--blur-strength);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.search-bar:focus-within {
+    border-color: rgba(0, 210, 255, 0.3);
+    background: rgba(255, 255, 255, 0.07);
+    box-shadow: 0 0 20px rgba(0, 210, 255, 0.1);
+}
+
+.search-bar i {
+    color: var(--text-muted);
+    margin-right: 0.75rem;
+}
+
+.search-bar input {
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--text-main);
+    font-family: var(--font-primary);
+    font-size: 0.95rem;
+    width: 100%;
+}
+
+.search-bar button {
+    background: var(--text-main);
+    color: #000;
+    border: none;
+    padding: 0.6rem 1.4rem;
+    border-radius: 100px;
+    font-family: var(--font-primary);
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.search-bar button:hover {
+    transform: translateY(-1px);
+    background: #ffffff;
+}
+
+/* ==========================================================================
+   GLASSMORPHISM CORE COMPONENTS
+   ========================================================================== */
+.glass-card {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    padding: 2rem;
+    backdrop-filter: var(--blur-strength);
+    box-shadow: var(--glass-glow);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s ease;
+}
+
+.glass-card:hover {
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Dashboard Structural Grid Layout */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 2rem;
+}
+
+@media (max-width: 968px) {
+    .dashboard-grid { grid-template-columns: 1fr; }
+    .search-bar { width: 100%; }
+}
+
+/* Hero Weather Layout */
+.hero-weather {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 380px;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+#location-name {
+    font-size: 2.5rem;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+#current-date {
+    color: var(--text-muted);
+    margin-top: 0.25rem;
+}
+
+.hero-condition {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+}
+
+.weather-icon-dynamic {
+    font-size: 3.5rem;
+    filter: drop-shadow(0 0 12px rgba(255,255,255,0.1));
+}
+
+.hero-temp-container {
+    margin-top: auto;
+}
+
+.temp-display {
+    font-size: 7.5rem;
+    font-weight: 300;
+    letter-spacing: -4px;
+    line-height: 1;
+}
+
+.temp-unit {
+    font-size: 2.5rem;
+    vertical-align: super;
+    font-weight: 400;
+    color: var(--accent-blue);
+}
+
+/* ==========================================================================
+   ADVANCED ANALYTICS METRICS
+   ========================================================================== */
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+}
+
+.humidity-card {
+    grid-column: span 2;
+}
+
+.metric-card h3 {
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Wind Compass Architecture */
+.compass-container {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.compass {
+    position: relative;
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    border: 2px dashed rgba(255,255,255,0.15);
+}
+
+.compass-direction {
+    position: absolute;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+.north { top: 4px; left: 50%; transform: translateX(-50%); }
+.east { right: 4px; top: 50%; transform: translateY(-50%); }
+.south { bottom: 4px; left: 50%; transform: translateX(-50%); }
+.west { left: 4px; top: 50%; transform: translateY(-50%); }
+
+.compass-arrow {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 2px;
+    height: 40px;
+    background: var(--accent-blue);
+    transform-origin: bottom center;
+    transform: translate(-50%, -100%) rotate(0deg);
+    transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.compass-arrow::before {
+    content: '';
+    position: absolute;
+    top: -6px;
+    left: -4px;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-bottom: 8px solid var(--accent-blue);
+}
+
+.metric-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+}
+
+.metric-sub {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+/* UV Radial Gauge Architecture */
+.uv-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.uv-gauge {
+    position: relative;
+    width: 130px;
+}
+
+.uv-gauge svg {
+    width: 100%;
+}
+
+.uv-gauge .fill {
+    transition: stroke-dashoffset 1s ease-in-out;
+}
+
+.uv-value {
+    position: absolute;
+    bottom: 5px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+/* Atmospheric / Progress Metrics */
+.progress-bar-container {
+    width: 100%;
+}
+
+.progress-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.progress-track {
+    background: rgba(255, 255, 255, 0.05);
+    height: 8px;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    background: linear-gradient(90deg, #00d2ff, #0066ff);
+    height: 100%;
+    border-radius: 10px;
+    transition: width 1s ease-in-out;
+}
+
+/* ==========================================================================
+   FUTURE FORECAST COMPONENT
+   ========================================================================== */
+.forecast-section {
+    grid-column: span 2;
+}
+
+.forecast-section h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+}
+
+.forecast-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+}
+
+.forecast-card {
+    background: rgba(255, 255, 255, 0.015);
+    border: 1px solid rgba(255,255,255,0.03);
+    border-radius: 16px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    transition: background 0.3s ease;
+}
+
+.forecast-card:hover {
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.forecast-day {
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.forecast-icon {
+    font-size: 1.8rem;
+}
+
+.forecast-temp {
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
+/* Micro-Animations Definitions */
+.pulse-icon {
+    animation: pulse 2s infinite ease-in-out;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); opacity: 0.8; }
+    50% { transform: scale(1.08); opacity: 1; }
+    100% { transform: scale(1); opacity: 0.8; }
+}
